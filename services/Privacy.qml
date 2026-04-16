@@ -28,25 +28,13 @@ Singleton {
     property var cameraApps: []
     readonly property bool hasCameraAccess: cameraApps.length > 0
 
-    Process {
-        id: pwMonitor
-        running: true
-        command: ["pw-mon", "--color=never"]
 
-        stdout: SplitParser {
-            onRead: updateTimer.restart()
-        }
-    }
-
+    // Reduced from 2000ms to 10000ms to avoid constant lsof /dev/video* scans.
+    // The pw-mon event loop was removed: it was triggering a new lsof scan on
+    // every PipeWire event (audio state changes, stream updates, etc.) via a
+    // 150ms debounce, causing excessive CPU usage during media playback.
     Timer {
-        id: updateTimer
-        interval: 150
-        repeat: false
-        onTriggered: refresh()
-    }
-
-    Timer {
-        interval: 2000
+        interval: 10000
         running: true
         repeat: true
         onTriggered: refresh()

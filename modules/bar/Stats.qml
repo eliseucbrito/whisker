@@ -102,8 +102,11 @@ Item {
         stdout: StdioCollector { onStreamFinished: root.cpuValue = parseFloat(this.text.trim()) }
     }
 
+    // Increased from 3000ms to 10000ms. The CPU script includes `sleep 1`,
+    // meaning spawning it every 3s creates overlapping shell subprocesses
+    // with constant awk/grep activity. 10s is still adequate for bar stats.
     Timer {
-        interval: 3000
+        interval: 10000
         running: true
         repeat: true
         onTriggered: {
